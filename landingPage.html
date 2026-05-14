@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OnClik — Your AI Screen Companion for Windows</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#060810;
+  --bg2:#0C1018;
+  --bg3:#111827;
+  --border:#1E2D40;
+  --border2:#243447;
+  --blue:#1D6FEB;
+  --blue-bright:#3B82F6;
+  --blue-glow:#60A5FA;
+  --cyan:#06B6D4;
+  --text:#EFF6FF;
+  --text2:#94A3B8;
+  --text3:#475569;
+  --green:#10B981;
+  --amber:#F59E0B;
+}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  font-size:16px;
+  line-height:1.6;
+  overflow-x:hidden;
+}
+
+/* CURSOR FOLLOWER */
+#cursor-dot{
+  position:fixed;
+  width:14px;height:14px;
+  border-radius:50%;
+  background:var(--blue-bright);
+  pointer-events:none;
+  z-index:9999;
+  transform:translate(-50%,-50%);
+  transition:transform 0.1s ease,opacity 0.3s ease;
+  box-shadow:0 0 20px rgba(59,130,246,0.6),0 0 40px rgba(59,130,246,0.2);
+  mix-blend-mode:screen;
+}
+#cursor-ring{
+  position:fixed;
+  width:36px;height:36px;
+  border-radius:50%;
+  border:1.5px solid rgba(59,130,246,0.4);
+  pointer-events:none;
+  z-index:9998;
+  transform:translate(-50%,-50%);
+  transition:transform 0.18s ease,width 0.2s ease,height 0.2s ease,opacity 0.3s ease;
+}
+
+/* NOISE OVERLAY */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none;
+  z-index:1;
+  opacity:0.4;
+}
+
+/* GRID PATTERN */
+body::after{
+  content:'';
+  position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(30,45,64,0.3) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(30,45,64,0.3) 1px,transparent 1px);
+  background-size:48px 48px;
+  pointer-events:none;
+  z-index:0;
+}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;
+  z-index:100;
+  padding:0 48px;
+  height:64px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid rgba(30,45,64,0.6);
+  backdrop-filter:blur(16px);
+  background:rgba(6,8,16,0.7);
+}
+.nav-logo{
+  display:flex;align-items:center;gap:10px;
+  font-family:'Syne',sans-serif;
+  font-size:20px;font-weight:700;
+  color:var(--text);
+  text-decoration:none;
+  letter-spacing:-0.3px;
+}
+.logo-dot{
+  width:10px;height:10px;
+  border-radius:50%;
+  background:var(--blue-bright);
+  box-shadow:0 0 12px rgba(59,130,246,0.8);
+  animation:pulse-dot 2s ease-in-out infinite;
+}
+@keyframes pulse-dot{
+  0%,100%{box-shadow:0 0 12px rgba(59,130,246,0.8),0 0 0 0 rgba(59,130,246,0.3)}
+  50%{box-shadow:0 0 12px rgba(59,130,246,0.8),0 0 0 6px rgba(59,130,246,0)}
+}
+.nav-links{
+  display:flex;align-items:center;gap:32px;
+  list-style:none;
+}
+.nav-links a{
+  color:var(--text2);
+  text-decoration:none;
+  font-size:14px;
+  font-weight:400;
+  transition:color 0.2s;
+}
+.nav-links a:hover{color:var(--text)}
+.nav-actions{display:flex;align-items:center;gap:12px}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:10px 20px;
+  border-radius:8px;
+  font-size:14px;font-weight:500;
+  text-decoration:none;
+  cursor:pointer;
+  transition:all 0.2s;
+  border:none;
+  font-family:'DM Sans',sans-serif;
+}
+.btn-ghost{
+  background:transparent;
+  color:var(--text2);
+  border:1px solid var(--border);
+}
+.btn-ghost:hover{background:var(--bg3);color:var(--text);border-color:var(--border2)}
+.btn-primary{
+  background:var(--blue);
+  color:#fff;
+  border:1px solid rgba(99,153,255,0.3);
+}
+.btn-primary:hover{background:#2563EB;box-shadow:0 0 20px rgba(29,111,235,0.4)}
+.btn-sm{padding:8px 16px;font-size:13px}
+
+/* HERO */
+.hero{
+  position:relative;z-index:2;
+  min-height:100vh;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  text-align:center;
+  padding:120px 24px 80px;
+  overflow:hidden;
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:6px 14px;
+  border-radius:100px;
+  border:1px solid rgba(59,130,246,0.3);
+  background:rgba(59,130,246,0.08);
+  font-size:12px;font-weight:500;
+  color:var(--blue-glow);
+  margin-bottom:28px;
+  letter-spacing:0.3px;
+}
+.badge-dot{
+  width:6px;height:6px;
+  border-radius:50%;
+  background:var(--blue-bright);
+  animation:pulse-dot 2s ease-in-out infinite;
+}
+.hero h1{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(48px,7vw,88px);
+  font-weight:800;
+  line-height:1.05;
+  letter-spacing:-2px;
+  color:var(--text);
+  max-width:900px;
+  margin-bottom:24px;
+}
+.hero h1 .accent{
+  color:var(--blue-bright);
+  position:relative;
+}
+.hero h1 .accent::after{
+  content:'';
+  position:absolute;
+  bottom:-4px;left:0;right:0;
+  height:2px;
+  background:var(--blue-bright);
+  border-radius:2px;
+  opacity:0.5;
+}
+.hero-sub{
+  font-size:18px;
+  color:var(--text2);
+  max-width:560px;
+  line-height:1.7;
+  margin-bottom:44px;
+  font-weight:300;
+}
+.hero-sub strong{color:var(--text);font-weight:500}
+.hero-ctas{
+  display:flex;align-items:center;gap:12px;
+  flex-wrap:wrap;justify-content:center;
+  margin-bottom:72px;
+}
+.btn-store{
+  display:inline-flex;align-items:center;gap:12px;
+  padding:13px 24px;
+  background:var(--blue);
+  color:#fff;
+  border-radius:10px;
+  text-decoration:none;
+  font-size:14px;font-weight:500;
+  border:1px solid rgba(99,153,255,0.25);
+  transition:all 0.2s;
+}
+.btn-store:hover{background:#2563EB;transform:translateY(-1px);box-shadow:0 8px 30px rgba(29,111,235,0.3)}
+.btn-store svg{opacity:0.9}
+.btn-direct{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:13px 22px;
+  background:transparent;
+  color:var(--text2);
+  border-radius:10px;
+  text-decoration:none;
+  font-size:14px;font-weight:400;
+  border:1px solid var(--border);
+  transition:all 0.2s;
+}
+.btn-direct:hover{background:var(--bg3);color:var(--text);border-color:var(--border2)}
+
+/* HERO DEMO WINDOW */
+.hero-demo{
+  position:relative;
+  width:min(820px,90vw);
+  border-radius:14px;
+  border:1px solid var(--border);
+  background:var(--bg2);
+  overflow:hidden;
+  box-shadow:0 40px 80px rgba(0,0,0,0.6),0 0 0 1px rgba(255,255,255,0.03);
+}
+.demo-bar{
+  height:40px;
+  background:var(--bg3);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:8px;
+  padding:0 16px;
+}
+.demo-dot{width:10px;height:10px;border-radius:50%}
+.demo-dot.r{background:#FF5F57}
+.demo-dot.y{background:#FEBC2E}
+.demo-dot.g{background:#28C840}
+.demo-title{
+  flex:1;text-align:center;
+  font-size:12px;color:var(--text3);
+  font-family:'DM Mono',monospace;
+}
+.demo-screen{
+  position:relative;
+  height:380px;
+  background:linear-gradient(135deg,#0A1628 0%,#0C1A2E 100%);
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+.demo-screen::before{
+  content:'';
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(30,45,64,0.4) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(30,45,64,0.4) 1px,transparent 1px);
+  background-size:32px 32px;
+}
+.demo-vscode{
+  position:relative;
+  width:90%;height:85%;
+  background:#1E1E2E;
+  border-radius:8px;
+  border:1px solid rgba(99,120,150,0.2);
+  overflow:hidden;
+  display:flex;
+}
+.demo-sidebar{
+  width:48px;background:#181825;
+  border-right:1px solid rgba(99,120,150,0.15);
+  padding:12px 10px;
+  display:flex;flex-direction:column;gap:12px;align-items:center;
+}
+.demo-icon{
+  width:20px;height:20px;
+  border-radius:4px;
+  background:rgba(99,120,150,0.2);
+}
+.demo-icon.active{background:rgba(59,130,246,0.4)}
+.demo-file-tree{
+  width:160px;background:#1A1A2E;
+  border-right:1px solid rgba(99,120,150,0.15);
+  padding:12px 8px;
+}
+.demo-file{
+  font-size:9px;color:rgba(200,210,230,0.5);
+  padding:3px 6px;
+  border-radius:3px;
+  font-family:'DM Mono',monospace;
+  margin-bottom:2px;
+}
+.demo-file.active{
+  color:rgba(200,210,230,0.9);
+  background:rgba(59,130,246,0.15);
+}
+.demo-editor{
+  flex:1;padding:16px;
+  font-family:'DM Mono',monospace;
+  font-size:9px;
+  line-height:1.6;
+  color:rgba(200,210,230,0.6);
+  position:relative;
+}
+.c-blue-code{color:#79B8FF}
+.c-green-code{color:#85E89D}
+.c-orange-code{color:#FFAB70}
+.c-purple-code{color:#B392F0}
+.c-red-code{color:#F97583}
+
+/* ONCLIK OVERLAY ELEMENTS */
+.onclik-cursor{
+  position:absolute;
+  width:16px;height:16px;
+  border-radius:50%;
+  background:#3B82F6;
+  box-shadow:0 0 20px rgba(59,130,246,0.8),0 0 40px rgba(59,130,246,0.3);
+  z-index:10;
+  animation:cursor-move 4s ease-in-out infinite;
+}
+@keyframes cursor-move{
+  0%,100%{left:68%;top:40%;opacity:1}
+  25%{left:72%;top:55%}
+  50%{left:58%;top:60%;opacity:1}
+  75%{left:63%;top:45%}
+}
+.onclik-bubble{
+  position:absolute;
+  bottom:16px;right:16px;
+  background:rgba(13,17,23,0.95);
+  border:1px solid rgba(59,130,246,0.3);
+  border-radius:10px;
+  padding:12px 16px;
+  max-width:260px;
+  z-index:10;
+  animation:bubble-appear 0.3s ease forwards;
+}
+@keyframes bubble-appear{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.bubble-header{
+  display:flex;align-items:center;gap:8px;
+  margin-bottom:8px;
+}
+.bubble-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:#3B82F6;
+  box-shadow:0 0 8px rgba(59,130,246,0.8);
+  animation:pulse-dot 2s ease-in-out infinite;
+}
+.bubble-name{
+  font-size:11px;font-weight:600;
+  color:var(--blue-glow);
+  font-family:'Syne',sans-serif;
+}
+.bubble-text{
+  font-size:11px;
+  color:rgba(200,215,235,0.85);
+  line-height:1.5;
+}
+.bubble-pointer{
+  position:absolute;
+  width:60px;height:2px;
+  background:linear-gradient(90deg,transparent,rgba(59,130,246,0.7));
+  top:50%;right:100%;
+  transform:translateY(-50%) rotate(-15deg);
+  transform-origin:right center;
+}
+.bubble-pointer-dot{
+  position:absolute;
+  left:-4px;top:50%;
+  transform:translateY(-50%);
+  width:6px;height:6px;
+  border-radius:50%;
+  background:rgba(59,130,246,0.7);
+}
+.demo-waveform{
+  position:absolute;
+  bottom:0;left:0;right:0;
+  height:32px;
+  background:rgba(13,17,23,0.7);
+  border-top:1px solid rgba(59,130,246,0.2);
+  display:flex;align-items:center;justify-content:center;gap:3px;
+  padding:0 20px;
+}
+.wave-bar{
+  width:3px;border-radius:2px;
+  background:var(--blue-bright);
+  opacity:0.7;
+  animation:wave-anim 1.2s ease-in-out infinite;
+}
+@keyframes wave-anim{
+  0%,100%{height:4px}
+  50%{height:16px}
+}
+
+/* SECTIONS */
+section{position:relative;z-index:2}
+.section-label{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:11px;font-weight:600;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  color:var(--blue-glow);
+  margin-bottom:16px;
+}
+.section-label::before{
+  content:'';
+  width:16px;height:1px;
+  background:var(--blue-bright);
+}
+h2.section-title{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(32px,4vw,48px);
+  font-weight:700;
+  letter-spacing:-1px;
+  line-height:1.1;
+  color:var(--text);
+  margin-bottom:16px;
+}
+.section-sub{
+  font-size:17px;
+  color:var(--text2);
+  font-weight:300;
+  line-height:1.7;
+  max-width:520px;
+}
+.container{
+  max-width:1100px;
+  margin:0 auto;
+  padding:0 48px;
+}
+
+/* LOGOS */
+.logos{
+  padding:48px 0;
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  text-align:center;
+}
+.logos-label{
+  font-size:12px;color:var(--text3);
+  letter-spacing:1px;text-transform:uppercase;
+  margin-bottom:24px;
+}
+.logos-row{
+  display:flex;align-items:center;justify-content:center;
+  gap:48px;flex-wrap:wrap;
+}
+.logo-item{
+  font-family:'Syne',sans-serif;
+  font-size:18px;font-weight:700;
+  color:var(--text3);
+  letter-spacing:-0.5px;
+  opacity:0.5;
+  transition:opacity 0.2s;
+}
+.logo-item:hover{opacity:0.8}
+
+/* FEATURES */
+.features{padding:100px 0}
+.features-header{
+  display:flex;justify-content:space-between;
+  align-items:flex-end;margin-bottom:64px;
+}
+.features-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:1px;
+  background:var(--border);
+  border-radius:16px;
+  overflow:hidden;
+  border:1px solid var(--border);
+}
+.feature-card{
+  background:var(--bg);
+  padding:36px 32px;
+  transition:background 0.2s;
+  position:relative;
+  overflow:hidden;
+}
+.feature-card::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:radial-gradient(circle at 0% 0%,rgba(29,111,235,0.06) 0%,transparent 60%);
+  opacity:0;
+  transition:opacity 0.3s;
+}
+.feature-card:hover{background:var(--bg2)}
+.feature-card:hover::before{opacity:1}
+.feature-icon{
+  width:44px;height:44px;
+  border-radius:10px;
+  background:rgba(29,111,235,0.12);
+  border:1px solid rgba(29,111,235,0.2);
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:20px;
+  font-size:20px;
+}
+.feature-card h3{
+  font-family:'Syne',sans-serif;
+  font-size:18px;font-weight:600;
+  margin-bottom:10px;
+  color:var(--text);
+  letter-spacing:-0.3px;
+}
+.feature-card p{
+  font-size:14px;
+  color:var(--text2);
+  line-height:1.6;
+  font-weight:300;
+}
+.feature-tag{
+  display:inline-block;
+  margin-top:14px;
+  padding:3px 10px;
+  border-radius:4px;
+  font-size:11px;font-weight:500;
+  background:rgba(16,185,129,0.1);
+  color:#34D399;
+  border:1px solid rgba(16,185,129,0.2);
+}
+.feature-tag.blue{
+  background:rgba(59,130,246,0.1);
+  color:var(--blue-glow);
+  border-color:rgba(59,130,246,0.2);
+}
+
+/* HOW IT WORKS */
+.how{
+  padding:100px 0;
+  border-top:1px solid var(--border);
+}
+.how-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:80px;align-items:center;
+  margin-top:64px;
+}
+.steps{display:flex;flex-direction:column;gap:0}
+.step{
+  display:flex;gap:20px;
+  padding:28px 0;
+  border-bottom:1px solid var(--border);
+  position:relative;
+}
+.step:last-child{border-bottom:none}
+.step-num{
+  font-family:'DM Mono',monospace;
+  font-size:11px;font-weight:500;
+  color:var(--text3);
+  width:20px;flex-shrink:0;
+  padding-top:4px;
+}
+.step-content h4{
+  font-family:'Syne',sans-serif;
+  font-size:16px;font-weight:600;
+  color:var(--text);
+  margin-bottom:6px;
+  letter-spacing:-0.2px;
+}
+.step-content p{
+  font-size:14px;color:var(--text2);
+  line-height:1.6;font-weight:300;
+}
+.how-visual{
+  position:relative;
+  height:420px;
+  background:var(--bg2);
+  border-radius:14px;
+  border:1px solid var(--border);
+  overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.how-visual-bg{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(30,45,64,0.4) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(30,45,64,0.4) 1px,transparent 1px);
+  background-size:24px 24px;
+}
+.how-orb{
+  position:absolute;
+  width:200px;height:200px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(29,111,235,0.15) 0%,transparent 70%);
+}
+.voice-viz{
+  position:relative;z-index:1;
+  display:flex;flex-direction:column;
+  align-items:center;gap:24px;
+}
+.mic-circle{
+  width:72px;height:72px;
+  border-radius:50%;
+  background:var(--bg3);
+  border:2px solid rgba(59,130,246,0.4);
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;
+  position:relative;
+}
+.mic-circle::before{
+  content:'';
+  position:absolute;inset:-8px;
+  border-radius:50%;
+  border:1px solid rgba(59,130,246,0.15);
+  animation:ring-pulse 2s ease-out infinite;
+}
+.mic-circle::after{
+  content:'';
+  position:absolute;inset:-16px;
+  border-radius:50%;
+  border:1px solid rgba(59,130,246,0.08);
+  animation:ring-pulse 2s ease-out infinite 0.4s;
+}
+@keyframes ring-pulse{
+  0%{transform:scale(0.9);opacity:0.8}
+  100%{transform:scale(1.4);opacity:0}
+}
+.voice-bars{
+  display:flex;align-items:center;gap:4px;
+  height:40px;
+}
+.v-bar{
+  width:4px;border-radius:2px;
+  background:var(--blue-bright);
+  opacity:0.7;
+  animation:voice-wave 1s ease-in-out infinite;
+}
+.voice-label{
+  font-family:'DM Mono',monospace;
+  font-size:12px;color:var(--text2);
+  background:var(--bg3);
+  padding:8px 16px;border-radius:100px;
+  border:1px solid var(--border);
+}
+
+/* PRICING */
+.pricing{
+  padding:100px 0;
+  border-top:1px solid var(--border);
+}
+.pricing-header{text-align:center;margin-bottom:64px}
+.pricing-header .section-sub{margin:0 auto}
+.pricing-grid{
+  display:grid;
+  grid-template-columns:1fr 1.08fr 1fr;
+  gap:20px;
+  align-items:start;
+}
+.price-card{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:36px 32px;
+  position:relative;
+  overflow:hidden;
+}
+.price-card.featured{
+  background:var(--bg3);
+  border-color:rgba(59,130,246,0.4);
+  box-shadow:0 0 0 1px rgba(59,130,246,0.1),0 20px 60px rgba(0,0,0,0.3);
+}
+.price-card.featured::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--blue-bright),transparent);
+}
+.price-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 12px;
+  border-radius:100px;
+  font-size:11px;font-weight:600;
+  background:rgba(59,130,246,0.15);
+  color:var(--blue-glow);
+  border:1px solid rgba(59,130,246,0.25);
+  margin-bottom:16px;
+  letter-spacing:0.3px;
+}
+.price-plan{
+  font-family:'Syne',sans-serif;
+  font-size:16px;font-weight:600;
+  color:var(--text2);
+  margin-bottom:16px;
+  letter-spacing:0.5px;
+  text-transform:uppercase;
+  font-size:12px;
+}
+.price-amount{
+  display:flex;align-items:baseline;gap:6px;
+  margin-bottom:6px;
+}
+.price-currency{font-size:18px;color:var(--text2);font-weight:400}
+.price-num{
+  font-family:'Syne',sans-serif;
+  font-size:52px;font-weight:800;
+  color:var(--text);
+  letter-spacing:-2px;line-height:1;
+}
+.price-period{font-size:14px;color:var(--text3)}
+.price-desc{
+  font-size:13px;color:var(--text2);
+  margin-bottom:28px;
+  padding-bottom:28px;
+  border-bottom:1px solid var(--border);
+  font-weight:300;
+  line-height:1.5;
+}
+.price-features{
+  list-style:none;
+  display:flex;flex-direction:column;gap:12px;
+  margin-bottom:28px;
+}
+.price-features li{
+  display:flex;align-items:center;gap:10px;
+  font-size:14px;color:var(--text2);
+  font-weight:300;
+}
+.check-icon{
+  width:18px;height:18px;
+  border-radius:50%;
+  background:rgba(16,185,129,0.15);
+  border:1px solid rgba(16,185,129,0.25);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+  color:#34D399;
+  font-size:10px;
+}
+.btn-plan{
+  display:flex;justify-content:center;
+  padding:13px;border-radius:10px;
+  font-size:14px;font-weight:500;
+  text-decoration:none;
+  transition:all 0.2s;
+  width:100%;
+  font-family:'DM Sans',sans-serif;
+  cursor:pointer;border:none;
+}
+.btn-plan-ghost{
+  background:transparent;
+  color:var(--text2);
+  border:1px solid var(--border2);
+}
+.btn-plan-ghost:hover{background:var(--bg3);color:var(--text)}
+.btn-plan-primary{
+  background:var(--blue);
+  color:#fff;
+  border:1px solid rgba(99,153,255,0.2);
+}
+.btn-plan-primary:hover{background:#2563EB;box-shadow:0 8px 24px rgba(29,111,235,0.3)}
+
+/* ZIM SECTION */
+.zim-section{
+  padding:100px 0;
+  border-top:1px solid var(--border);
+}
+.zim-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:80px;align-items:center;
+}
+.zim-flags{
+  display:flex;align-items:center;gap:16px;
+  margin-bottom:20px;
+}
+.flag{
+  font-size:28px;line-height:1;
+}
+.zim-pill{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:6px 14px;
+  border-radius:100px;
+  border:1px solid rgba(16,185,129,0.25);
+  background:rgba(16,185,129,0.06);
+  font-size:12px;font-weight:500;
+  color:#34D399;
+  margin-bottom:24px;
+}
+.zim-features{
+  display:flex;flex-direction:column;gap:16px;
+  margin-top:40px;
+}
+.zim-feat{
+  display:flex;gap:14px;
+  align-items:flex-start;
+}
+.zim-feat-icon{
+  width:36px;height:36px;
+  border-radius:8px;
+  background:rgba(29,111,235,0.1);
+  border:1px solid rgba(29,111,235,0.15);
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;flex-shrink:0;
+  margin-top:2px;
+}
+.zim-feat-text h5{
+  font-family:'Syne',sans-serif;
+  font-size:14px;font-weight:600;
+  color:var(--text);margin-bottom:4px;
+}
+.zim-feat-text p{
+  font-size:13px;color:var(--text2);font-weight:300;line-height:1.5;
+}
+.shona-demo{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:14px;
+  overflow:hidden;
+}
+.shona-demo-bar{
+  height:36px;
+  background:var(--bg3);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:8px;
+  padding:0 14px;
+}
+.shona-demo-body{
+  padding:28px;
+}
+.chat-msg{
+  display:flex;gap:12px;margin-bottom:20px;
+  align-items:flex-start;
+}
+.chat-msg.user{flex-direction:row-reverse}
+.chat-avatar{
+  width:32px;height:32px;
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;flex-shrink:0;
+}
+.chat-avatar.ai{
+  background:rgba(29,111,235,0.2);
+  border:1px solid rgba(29,111,235,0.3);
+  color:var(--blue-glow);
+  font-weight:700;font-family:'Syne',sans-serif;
+}
+.chat-avatar.user-av{
+  background:rgba(99,120,150,0.2);
+  border:1px solid var(--border2);
+  font-size:11px;
+}
+.chat-bubble{
+  padding:10px 14px;
+  border-radius:10px;
+  font-size:13px;line-height:1.5;
+  max-width:240px;
+}
+.chat-bubble.ai{
+  background:rgba(29,111,235,0.08);
+  border:1px solid rgba(29,111,235,0.15);
+  color:var(--text);
+}
+.chat-bubble.user{
+  background:var(--bg3);
+  border:1px solid var(--border);
+  color:var(--text2);
+}
+.chat-lang{
+  font-size:10px;color:var(--text3);
+  margin-top:4px;font-family:'DM Mono',monospace;
+}
+
+/* FAQ */
+.faq{
+  padding:100px 0;
+  border-top:1px solid var(--border);
+}
+.faq-header{text-align:center;margin-bottom:64px}
+.faq-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:1px;
+  background:var(--border);
+  border-radius:14px;
+  overflow:hidden;
+  border:1px solid var(--border);
+}
+.faq-item{
+  background:var(--bg);
+  padding:28px 32px;
+}
+.faq-item h4{
+  font-family:'Syne',sans-serif;
+  font-size:15px;font-weight:600;
+  color:var(--text);margin-bottom:10px;
+}
+.faq-item p{
+  font-size:14px;color:var(--text2);
+  line-height:1.6;font-weight:300;
+}
+
+/* FINAL CTA */
+.final-cta{
+  padding:120px 0;
+  text-align:center;
+  border-top:1px solid var(--border);
+  position:relative;overflow:hidden;
+}
+.final-cta::before{
+  content:'';
+  position:absolute;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:600px;height:300px;
+  background:radial-gradient(ellipse,rgba(29,111,235,0.08) 0%,transparent 70%);
+}
+.final-cta h2{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(36px,5vw,64px);
+  font-weight:800;
+  letter-spacing:-2px;line-height:1.05;
+  color:var(--text);
+  margin-bottom:20px;
+  position:relative;z-index:1;
+}
+.final-cta p{
+  font-size:17px;color:var(--text2);
+  max-width:480px;margin:0 auto 44px;
+  font-weight:300;line-height:1.7;
+  position:relative;z-index:1;
+}
+.final-ctas{
+  display:flex;align-items:center;justify-content:center;
+  gap:12px;flex-wrap:wrap;
+  position:relative;z-index:1;
+}
+.trial-note{
+  margin-top:20px;
+  font-size:13px;color:var(--text3);
+  position:relative;z-index:1;
+}
+
+/* FOOTER */
+footer{
+  border-top:1px solid var(--border);
+  padding:48px 0;
+  position:relative;z-index:2;
+}
+.footer-inner{
+  display:flex;align-items:flex-start;
+  justify-content:space-between;
+  gap:48px;
+}
+.footer-brand{margin-bottom:12px}
+.footer-tagline{
+  font-size:13px;color:var(--text3);
+  font-weight:300;margin-top:8px;
+  max-width:240px;line-height:1.5;
+}
+.footer-cols{
+  display:flex;gap:64px;
+}
+.footer-col h5{
+  font-family:'Syne',sans-serif;
+  font-size:12px;font-weight:600;
+  color:var(--text2);
+  letter-spacing:1px;text-transform:uppercase;
+  margin-bottom:16px;
+}
+.footer-col a{
+  display:block;
+  font-size:13px;color:var(--text3);
+  text-decoration:none;margin-bottom:10px;
+  transition:color 0.2s;
+}
+.footer-col a:hover{color:var(--text2)}
+.footer-bottom{
+  margin-top:48px;
+  padding-top:24px;
+  border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:12px;color:var(--text3);
+}
+.footer-bottom a{color:var(--text3);text-decoration:none}
+.footer-bottom a:hover{color:var(--text2)}
+
+/* ANIMATIONS */
+@keyframes voice-wave{
+  0%,100%{height:4px}
+  50%{height:28px}
+}
+@keyframes fadeInUp{
+  from{opacity:0;transform:translateY(24px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.animate{
+  opacity:0;
+  animation:fadeInUp 0.6s ease forwards;
+}
+.delay-1{animation-delay:0.1s}
+.delay-2{animation-delay:0.2s}
+.delay-3{animation-delay:0.3s}
+.delay-4{animation-delay:0.4s}
+.delay-5{animation-delay:0.5s}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* MOBILE */
+@media(max-width:768px){
+  nav{padding:0 20px}
+  .nav-links{display:none}
+  .container{padding:0 24px}
+  .hero{padding:100px 24px 64px}
+  .features-grid{grid-template-columns:1fr}
+  .features-header{flex-direction:column;gap:20px;align-items:flex-start}
+  .how-grid,.pricing-grid,.zim-grid,.faq-grid{grid-template-columns:1fr}
+  .footer-inner{flex-direction:column}
+  .footer-cols{flex-direction:column;gap:32px}
+  .footer-bottom{flex-direction:column;gap:8px;text-align:center}
+  .docs-layout{flex-direction:column}
+  .docs-sidebar{width:100%;position:static;top:auto;border-right:none;border-bottom:1px solid var(--border);padding-bottom:24px;margin-bottom:32px}
+  .docs-nav-group{display:flex;flex-wrap:wrap;gap:8px}
+  .docs-nav-label{width:100%}
+  .docs-next-grid{grid-template-columns:1fr}
+}
+
+/* DOCS */
+.docs-section{padding:120px 0;background:var(--bg2)}
+.docs-layout{display:flex;gap:48px;align-items:flex-start;max-width:1100px;margin:0 auto}
+.docs-sidebar{
+  width:200px;flex-shrink:0;
+  position:sticky;top:88px;
+  border-right:1px solid var(--border);
+  padding-right:32px;
+}
+.docs-nav-group{display:flex;flex-direction:column;gap:4px}
+.docs-nav-label{font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:8px}
+.docs-nav-link{
+  font-size:14px;color:var(--text2);text-decoration:none;
+  padding:6px 10px;border-radius:6px;
+  transition:background 0.15s,color 0.15s;
+}
+.docs-nav-link:hover{background:var(--bg3);color:var(--text)}
+.docs-content{flex:1;min-width:0}
+.docs-intro{
+  font-size:17px;color:var(--text2);line-height:1.75;
+  padding:20px 24px;
+  background:rgba(29,111,235,0.06);
+  border:1px solid rgba(29,111,235,0.18);
+  border-radius:10px;
+  margin-bottom:48px;
+}
+.docs-block{margin-bottom:56px;padding-bottom:56px;border-bottom:1px solid var(--border)}
+.docs-block:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.docs-h3{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:var(--text);margin-bottom:20px}
+.docs-h4{font-size:15px;font-weight:600;color:var(--text);margin-bottom:12px}
+.docs-p{font-size:15px;color:var(--text2);line-height:1.7;margin-bottom:16px}
+.docs-muted{color:var(--text3);font-size:13px}
+.docs-ol,.docs-ul{padding-left:20px;color:var(--text2);font-size:15px;line-height:1.8;margin-bottom:16px}
+.docs-ol li,.docs-ul li{margin-bottom:8px}
+.docs-steps{list-style:none;padding-left:0}
+.docs-steps li{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.docs-step-num{
+  flex-shrink:0;
+  width:24px;height:24px;
+  border-radius:50%;
+  background:var(--blue);
+  color:#fff;font-size:12px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+  margin-top:2px;
+}
+.docs-callout{
+  background:rgba(16,185,129,0.07);
+  border:1px solid rgba(16,185,129,0.2);
+  border-radius:8px;
+  padding:16px 20px;
+  font-size:14px;color:var(--text2);line-height:1.65;
+  margin-top:16px;
+}
+.docs-method-card{
+  background:var(--bg3);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:20px 24px;
+  margin-bottom:16px;
+}
+.docs-method-badge{
+  display:inline-block;
+  font-size:11px;font-weight:600;letter-spacing:0.5px;
+  padding:2px 8px;border-radius:4px;
+  margin-bottom:10px;
+  background:rgba(29,111,235,0.15);color:var(--blue-bright);
+}
+.docs-code{
+  font-family:'DM Mono',monospace;font-size:13px;
+  background:rgba(59,130,246,0.12);
+  color:var(--blue-glow);
+  padding:2px 6px;border-radius:4px;
+}
+.docs-link{color:var(--blue-bright);text-decoration:none}
+.docs-link:hover{text-decoration:underline}
+.docs-pre{
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:16px 20px;
+  font-family:'DM Mono',monospace;font-size:13px;
+  color:var(--text2);
+  overflow-x:auto;
+  line-height:1.65;
+}
+.docs-table-wrap{overflow-x:auto;margin-bottom:16px}
+.docs-table{width:100%;border-collapse:collapse;font-size:14px}
+.docs-table th{
+  text-align:left;padding:10px 14px;
+  background:var(--bg3);color:var(--text3);
+  font-size:11px;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;
+  border-bottom:1px solid var(--border);
+}
+.docs-table td{
+  padding:12px 14px;color:var(--text2);
+  border-bottom:1px solid var(--border);
+  vertical-align:middle;
+}
+.docs-table tr:last-child td{border-bottom:none}
+.docs-badge{
+  display:inline-block;font-size:11px;font-weight:600;
+  padding:2px 8px;border-radius:20px;
+}
+.docs-badge.required{background:rgba(239,68,68,0.12);color:#F87171}
+.docs-badge.optional{background:rgba(16,185,129,0.1);color:var(--green)}
+.docs-next-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
+.docs-next-card{
+  display:flex;align-items:flex-start;gap:14px;
+  background:var(--bg3);border:1px solid var(--border);border-radius:10px;
+  padding:18px 20px;text-decoration:none;
+  transition:border-color 0.2s,background 0.2s;
+}
+.docs-next-card:hover{border-color:var(--blue);background:rgba(29,111,235,0.06)}
+.docs-next-icon{font-size:20px;margin-top:2px}
+.docs-next-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px}
+.docs-next-desc{font-size:13px;color:var(--text3);line-height:1.5}
+</style>
+</head>
+<body>
+
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="logo-dot"></div>
+    OnClik
+  </a>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#zimbabwe">Zimbabwe</a></li>
+    <li><a href="#docs">Docs</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="#" class="btn btn-ghost btn-sm">Sign in</a>
+    <a href="#pricing" class="btn btn-primary btn-sm">Get OnClik</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge animate">
+    <div class="badge-dot"></div>
+    Now available for Windows — with Shona support
+  </div>
+  <h1 class="animate delay-1">
+    Your AI companion<br>lives <span class="accent">next to your cursor</span>
+  </h1>
+  <p class="hero-sub animate delay-2">
+    Hold a key. Ask anything. OnClik <strong>sees your screen</strong>, hears your voice,
+    and points you to exactly where to click — in English or Shona.
+  </p>
+  <div class="hero-ctas animate delay-3">
+    <a href="#" class="btn-store">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/></svg>
+      Download on Microsoft Store
+    </a>
+    <a href="#" class="btn-direct">
+      Direct download (.exe)
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+    </a>
+  </div>
+
+  <!-- DEMO WINDOW -->
+  <div class="hero-demo animate delay-4">
+    <div class="demo-bar">
+      <div class="demo-dot r"></div>
+      <div class="demo-dot y"></div>
+      <div class="demo-dot g"></div>
+      <div class="demo-title">VS Code — companion.ts</div>
+    </div>
+    <div class="demo-screen">
+      <div class="demo-vscode">
+        <div class="demo-sidebar">
+          <div class="demo-icon active"></div>
+          <div class="demo-icon"></div>
+          <div class="demo-icon"></div>
+          <div class="demo-icon"></div>
+          <div class="demo-icon"></div>
+        </div>
+        <div class="demo-file-tree">
+          <div class="demo-file">📁 src</div>
+          <div class="demo-file active">  companion.ts</div>
+          <div class="demo-file">  screenshot.ts</div>
+          <div class="demo-file">  hotkey.ts</div>
+          <div class="demo-file">📁 services</div>
+          <div class="demo-file">  claude.ts</div>
+          <div class="demo-file">  gemini.ts</div>
+          <div class="demo-file">📁 rag</div>
+          <div class="demo-file">  retriever.ts</div>
+        </div>
+        <div class="demo-editor">
+          <span class="c-blue-code">async function</span> <span class="c-green-code">runPipeline</span>() {<br>
+          &nbsp;&nbsp;<span class="c-blue-code">const</span> audio = <span class="c-orange-code">await</span> captureAudio();<br>
+          &nbsp;&nbsp;<span class="c-blue-code">const</span> screen = <span class="c-orange-code">await</span> captureScreen();<br>
+          &nbsp;&nbsp;<span class="c-blue-code">const</span> text = <span class="c-orange-code">await</span> transcribe(audio);<br>
+          &nbsp;&nbsp;<span class="c-blue-code">const</span> ctx = <span class="c-orange-code">await</span> rag.query(text);<br>
+          &nbsp;&nbsp;<span class="c-blue-code">const</span> res = <span class="c-orange-code">await</span> claude.ask({<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;transcript: text,<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;screenshot: screen,<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;context: ctx<br>
+          &nbsp;&nbsp;});<br>
+          &nbsp;&nbsp;<span class="c-orange-code">await</span> speak(res.text);<br>
+          &nbsp;&nbsp;overlay.point(res.<span class="c-purple-code">pointers</span>);<br>
+          }
+        </div>
+      </div>
+      <div class="onclik-cursor"></div>
+      <div class="onclik-bubble">
+        <div class="bubble-pointer"><div class="bubble-pointer-dot"></div></div>
+        <div class="bubble-header">
+          <div class="bubble-dot"></div>
+          <span class="bubble-name">OnClik</span>
+        </div>
+        <div class="bubble-text">
+          The <code style="background:rgba(59,130,246,0.15);padding:1px 5px;border-radius:3px;font-size:10px">rag.query()</code> call on line 5 injects relevant documentation into Claude's context before the API call — that's what makes answers accurate.
+        </div>
+      </div>
+      <div class="demo-waveform">
+        <div class="wave-bar" style="animation-delay:0s;height:6px"></div>
+        <div class="wave-bar" style="animation-delay:0.1s;height:14px"></div>
+        <div class="wave-bar" style="animation-delay:0.2s;height:8px"></div>
+        <div class="wave-bar" style="animation-delay:0.3s;height:18px"></div>
+        <div class="wave-bar" style="animation-delay:0.4s;height:10px"></div>
+        <div class="wave-bar" style="animation-delay:0.5s;height:16px"></div>
+        <div class="wave-bar" style="animation-delay:0.6s;height:6px"></div>
+        <div class="wave-bar" style="animation-delay:0.7s;height:12px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LOGOS -->
+<div class="logos">
+  <div class="container">
+    <p class="logos-label">Works with the apps you already use</p>
+    <div class="logos-row">
+      <span class="logo-item">VS Code</span>
+      <span class="logo-item">Figma</span>
+      <span class="logo-item">n8n</span>
+      <span class="logo-item">Blender</span>
+      <span class="logo-item">DaVinci</span>
+      <span class="logo-item">Shopify</span>
+      <span class="logo-item">Chrome</span>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="container">
+    <div class="features-header">
+      <div>
+        <div class="section-label">Capabilities</div>
+        <h2 class="section-title">Built for Windows.<br>Designed for everyone.</h2>
+      </div>
+      <p class="section-sub" style="max-width:320px">
+        Everything Clicky does on Mac — plus a full set of Windows-native features built for real users.
+      </p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">👁</div>
+        <h3>Sees your screen</h3>
+        <p>OnClik captures your screen the moment you ask — giving the AI full visual context before answering. No typing, no copy-paste.</p>
+        <span class="feature-tag blue">WGC capture API</span>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎯</div>
+        <h3>Points at answers</h3>
+        <p>When Claude says "click the button in the top right", a blue dot flies to exactly that element on your screen. Across multiple monitors.</p>
+        <span class="feature-tag blue">Multi-monitor aware</span>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🧠</div>
+        <h3>Remembers context</h3>
+        <p>OnClik remembers your last 10 interactions per app. Come back to VS Code tomorrow — it already knows what you were working on.</p>
+        <span class="feature-tag">Per-app memory</span>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📚</div>
+        <h3>Knows your docs</h3>
+        <p>RAG-powered documentation injection — when you ask about n8n, it searches your local doc store before calling the AI. Zero hallucinations.</p>
+        <span class="feature-tag">Local vector search</span>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📡</div>
+        <h3>Works offline</h3>
+        <p>Internet went down? OnClik falls back to local Ollama automatically. Full functionality, no cloud required. Designed for unstable connections.</p>
+        <span class="feature-tag">Ollama fallback</span>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🌍</div>
+        <h3>Speaks your language</h3>
+        <p>OnClik understands Shona, English, and Shonglish natively. The first AI screen companion built for Southern Africa.</p>
+        <span class="feature-tag">Shona + English</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="container">
+    <div class="section-label">How it works</div>
+    <h2 class="section-title">Three seconds from<br>question to answer</h2>
+    <div class="how-grid">
+      <div class="steps">
+        <div class="step">
+          <span class="step-num">01</span>
+          <div class="step-content">
+            <h4>Hold the hotkey and speak</h4>
+            <p>Press Ctrl+Shift+Space and ask your question out loud. "How do I add a webhook node in n8n?" — OnClik is already listening.</p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="step-num">02</span>
+          <div class="step-content">
+            <h4>Screen captured + context retrieved</h4>
+            <p>The moment you release, OnClik captures your screen, transcribes your voice, and pulls relevant doc chunks from your local knowledge base.</p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="step-num">03</span>
+          <div class="step-content">
+            <h4>AI responds with voice + pointer</h4>
+            <p>Claude or Gemini replies in real time. Text-to-speech reads the answer aloud while a blue dot points at exactly the right part of your screen.</p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="step-num">04</span>
+          <div class="step-content">
+            <h4>Tutorial videos surface automatically</h4>
+            <p>For how-to questions, OnClik quietly searches YouTube and surfaces the three most relevant tutorials as clickable cards — no browsing needed.</p>
+          </div>
+        </div>
+      </div>
+      <div class="how-visual">
+        <div class="how-visual-bg"></div>
+        <div class="how-orb"></div>
+        <div class="voice-viz">
+          <div class="mic-circle">🎙</div>
+          <div class="voice-bars">
+            <div class="v-bar" style="animation-delay:0s"></div>
+            <div class="v-bar" style="animation-delay:0.1s"></div>
+            <div class="v-bar" style="animation-delay:0.2s"></div>
+            <div class="v-bar" style="animation-delay:0.3s"></div>
+            <div class="v-bar" style="animation-delay:0.15s"></div>
+            <div class="v-bar" style="animation-delay:0.25s"></div>
+            <div class="v-bar" style="animation-delay:0.05s"></div>
+          </div>
+          <div class="voice-label">Listening — Ctrl+Shift+Space</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="container">
+    <div class="pricing-header">
+      <div class="section-label">Pricing</div>
+      <h2 class="section-title">Simple pricing.<br>No surprises.</h2>
+      <p class="section-sub">7-day free trial on all plans. No credit card required to start.</p>
+    </div>
+    <div class="pricing-grid">
+      <!-- MONTHLY -->
+      <div class="price-card">
+        <div class="price-plan">Monthly</div>
+        <div class="price-amount">
+          <span class="price-currency">$</span>
+          <span class="price-num">4</span>
+          <span class="price-currency">.99</span>
+          <span class="price-period">/ month</span>
+        </div>
+        <p class="price-desc">Pay month to month. Cancel anytime. Good for trying OnClik long-term.</p>
+        <ul class="price-features">
+          <li><div class="check-icon">✓</div> All core features</li>
+          <li><div class="check-icon">✓</div> 2 device activations</li>
+          <li><div class="check-icon">✓</div> All AI providers</li>
+          <li><div class="check-icon">✓</div> RAG doc store</li>
+          <li><div class="check-icon">✓</div> Email support</li>
+        </ul>
+        <button class="btn-plan btn-plan-ghost">Start free trial</button>
+      </div>
+      <!-- ANNUAL -->
+      <div class="price-card featured">
+        <div class="price-badge">⭐ Most popular</div>
+        <div class="price-plan">Annual</div>
+        <div class="price-amount">
+          <span class="price-currency">$</span>
+          <span class="price-num">39</span>
+          <span class="price-currency">.99</span>
+          <span class="price-period">/ year</span>
+        </div>
+        <p class="price-desc">Save 33% vs monthly. Best value for daily users who want OnClik in their workflow.</p>
+        <ul class="price-features">
+          <li><div class="check-icon">✓</div> Everything in Monthly</li>
+          <li><div class="check-icon">✓</div> Priority support</li>
+          <li><div class="check-icon">✓</div> Early access to features</li>
+          <li><div class="check-icon">✓</div> Offline mode (Ollama)</li>
+          <li><div class="check-icon">✓</div> Bandwidth-saver mode</li>
+        </ul>
+        <button class="btn-plan btn-plan-primary">Start free trial</button>
+      </div>
+      <!-- LIFETIME -->
+      <div class="price-card">
+        <div class="price-plan">Lifetime</div>
+        <div class="price-amount">
+          <span class="price-currency">$</span>
+          <span class="price-num">89</span>
+          <span class="price-period">once</span>
+        </div>
+        <p class="price-desc">Pay once. Use forever. All future updates included. The best deal for power users.</p>
+        <ul class="price-features">
+          <li><div class="check-icon">✓</div> Everything in Annual</li>
+          <li><div class="check-icon">✓</div> Lifetime licence key</li>
+          <li><div class="check-icon">✓</div> All future versions</li>
+          <li><div class="check-icon">✓</div> 2 devices (upgradeable)</li>
+          <li><div class="check-icon">✓</div> Community Discord access</li>
+        </ul>
+        <button class="btn-plan btn-plan-ghost">Get lifetime access</button>
+      </div>
+    </div>
+    <p style="text-align:center;margin-top:28px;font-size:13px;color:var(--text3)">
+      All plans include a 7-day free trial with full access. Licence key delivered via email. Works on Windows 10 &amp; 11.
+    </p>
+  </div>
+</section>
+
+<!-- ZIMBABWE SECTION -->
+<section class="zim-section" id="zimbabwe">
+  <div class="container">
+    <div class="zim-grid">
+      <div>
+        <div class="zim-flags">
+          <span class="flag">🇿🇼</span>
+        </div>
+        <div class="zim-pill">Built for Africa</div>
+        <div class="section-label">Zimbabwe-first</div>
+        <h2 class="section-title">The first AI companion<br>that speaks Shona</h2>
+        <p class="section-sub">
+          OnClik is the only AI screen companion built with Zimbabwe's context in mind — from language to bandwidth to payments.
+        </p>
+        <div class="zim-features">
+          <div class="zim-feat">
+            <div class="zim-feat-icon">🗣</div>
+            <div class="zim-feat-text">
+              <h5>Shona + English + Shonglish</h5>
+              <p>Speak naturally in any mix. OnClik understands and responds in whichever language you use.</p>
+            </div>
+          </div>
+          <div class="zim-feat">
+            <div class="zim-feat-icon">📡</div>
+            <div class="zim-feat-text">
+              <h5>Bandwidth-saver mode</h5>
+              <p>One toggle switches everything to local processing — local Whisper, Windows SAPI, Ollama. Works even during load-shedding.</p>
+            </div>
+          </div>
+          <div class="zim-feat">
+            <div class="zim-feat-icon">💳</div>
+            <div class="zim-feat-text">
+              <h5>Pay with EcoCash or USD</h5>
+              <p>Purchase your licence with EcoCash, OneMoney, Visa, or international card. No barriers.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="shona-demo">
+        <div class="shona-demo-bar">
+          <div class="demo-dot r"></div>
+          <div class="demo-dot y"></div>
+          <div class="demo-dot g"></div>
+        </div>
+        <div class="shona-demo-body">
+          <div class="chat-msg user">
+            <div class="chat-avatar user-av">LK</div>
+            <div>
+              <div class="chat-bubble user">Ndoda kuziva kuti ndinowedzera sei node muchirongwa changu che n8n?</div>
+              <div class="chat-lang">User speaking Shona</div>
+            </div>
+          </div>
+          <div class="chat-msg">
+            <div class="chat-avatar ai">OC</div>
+            <div>
+              <div class="chat-bubble ai">Kuti uwedzere node mu n8n, dzvanya bhatani re "+" iri pakati penzira yako. Ndichakunyevera kwaakazvigara — tarisa kune chikamu chakaiswa muvhiri rako screen.</div>
+              <div class="chat-lang">OnClik responding in Shona</div>
+            </div>
+          </div>
+          <div class="chat-msg user">
+            <div class="chat-avatar user-av">LK</div>
+            <div>
+              <div class="chat-bubble user">Now how do I connect it to my webhook?</div>
+              <div class="chat-lang">Switching to English</div>
+            </div>
+          </div>
+          <div class="chat-msg">
+            <div class="chat-avatar ai">OC</div>
+            <div>
+              <div class="chat-bubble ai">Drag a connection from the right handle of your Shona node to the Webhook node's input. I'll point to it — watch the blue cursor.</div>
+              <div class="chat-lang">OnClik mirrors the language switch</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq">
+  <div class="container">
+    <div class="faq-header">
+      <div class="section-label">FAQ</div>
+      <h2 class="section-title">Common questions</h2>
+    </div>
+    <div class="faq-grid">
+      <div class="faq-item">
+        <h4>Does OnClik send my screen to the cloud?</h4>
+        <p>Screenshots are sent to the AI provider you configure (Claude, Gemini, etc.) only when you activate the hotkey. In offline mode with Ollama, nothing leaves your machine. Your API keys are stored encrypted on-device.</p>
+      </div>
+      <div class="faq-item">
+        <h4>Can I use my own API keys?</h4>
+        <p>Yes. OnClik works with your own Anthropic, Google Gemini, OpenAI, or OpenRouter API keys. You pay the provider directly — OnClik only charges for the app licence, not API usage.</p>
+      </div>
+      <div class="faq-item">
+        <h4>What Windows versions are supported?</h4>
+        <p>Windows 10 (version 1903+) and Windows 11. Both 64-bit only. Available via Microsoft Store or direct .exe installer from this site.</p>
+      </div>
+      <div class="faq-item">
+        <h4>What happens when my trial ends?</h4>
+        <p>After 7 days, voice input is disabled until you enter a licence key. Your settings, conversation memory, and RAG documents are all preserved — nothing is deleted.</p>
+      </div>
+      <div class="faq-item">
+        <h4>Can I use OnClik across multiple PCs?</h4>
+        <p>Each licence supports 2 device activations. Need more? Contact us — we offer flexible arrangements for teams and educational institutions.</p>
+      </div>
+      <div class="faq-item">
+        <h4>Is there a free tier?</h4>
+        <p>There's a full-featured 7-day trial. After that, a licence is required. We intentionally don't have a permanent free tier — the licence fee is what keeps OnClik maintained and improved.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final-cta">
+  <div class="container">
+    <h2>Stop reading.<br>Start asking.</h2>
+    <p>7-day free trial. Full features. No credit card. Works on Windows 10 &amp; 11.</p>
+    <div class="final-ctas">
+      <a href="#" class="btn-store">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/></svg>
+        Get on Microsoft Store
+      </a>
+      <a href="#" class="btn-direct">
+        Download .exe directly
+      </a>
+    </div>
+    <p class="trial-note">Free for 7 days · Licence from $4.99/mo · EcoCash accepted</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div>
+        <a href="#" class="nav-logo footer-brand">
+          <div class="logo-dot"></div>
+          OnClik
+        </a>
+        <p class="footer-tagline">The AI screen companion for Windows, built for the world — starting with Zimbabwe.</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h5>Product</h5>
+          <a href="#">Features</a>
+          <a href="#">Pricing</a>
+          <a href="#">Changelog</a>
+          <a href="#">Roadmap</a>
+        </div>
+        <div class="footer-col">
+          <h5>Support</h5>
+          <a href="#docs">Documentation</a>
+          <a href="#">Activate licence</a>
+          <a href="#">Contact</a>
+          <a href="#">GitHub</a>
+        </div>
+        <div class="footer-col">
+          <h5>Legal</h5>
+          <a href="#">Privacy policy</a>
+          <a href="#">Terms of use</a>
+          <a href="#">Licence agreement</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 OnClik · Built by Leonard Kaisa · Harare, Zimbabwe 🇿🇼</span>
+      <span>Made with Claude Code &amp; ☕</span>
+    </div>
+  </div>
+</footer>
+
+<!-- DOCUMENTATION -->
+<section class="docs-section" id="docs">
+  <div class="container">
+    <div class="pricing-header">
+      <div class="section-label">Documentation</div>
+      <h2 class="section-title">Getting Started</h2>
+      <p class="section-sub">Everything you need to install and run OnClik in minutes.</p>
+    </div>
+    <div class="docs-layout">
+
+      <!-- Sidebar -->
+      <nav class="docs-sidebar">
+        <div class="docs-nav-group">
+          <div class="docs-nav-label">On this page</div>
+          <a href="#doc-installation" class="docs-nav-link">Installation</a>
+          <a href="#doc-first-launch" class="docs-nav-link">First Launch</a>
+          <a href="#doc-api-keys" class="docs-nav-link">API Keys</a>
+          <a href="#doc-tray" class="docs-nav-link">System Tray</a>
+          <a href="#doc-shortcuts" class="docs-nav-link">Keyboard Shortcuts</a>
+          <a href="#doc-how-it-works" class="docs-nav-link">How it Works</a>
+          <a href="#doc-next-steps" class="docs-nav-link">Next Steps</a>
+        </div>
+      </nav>
+
+      <!-- Content -->
+      <div class="docs-content">
+
+        <div class="docs-intro">
+          Clicky is an AI-powered screen companion for Windows. It captures your screen, listens to your voice, and uses Claude to answer questions about what you're looking at — pointing directly at UI elements in its responses.
+        </div>
+
+        <!-- Installation -->
+        <div class="docs-block" id="doc-installation">
+          <h3 class="docs-h3">Installation</h3>
+
+          <div class="docs-method-card">
+            <div class="docs-method-badge recommended">Recommended</div>
+            <h4 class="docs-h4">From Release</h4>
+            <ol class="docs-ol">
+              <li>Download the latest <code class="docs-code">.exe</code> from <a href="https://github.com/tekram/clicky-windows/releases" class="docs-link" target="_blank" rel="noopener">Releases</a></li>
+              <li>Run the installer</li>
+              <li>Clicky appears in your system tray (bottom-right, click <code class="docs-code">^</code> if hidden)</li>
+            </ol>
+          </div>
+
+          <div class="docs-method-card">
+            <h4 class="docs-h4">From Source</h4>
+            <pre class="docs-pre"><code>git clone https://github.com/tekram/clicky-windows.git
+cd clicky-windows
+npm install
+npm run dev</code></pre>
+          </div>
+        </div>
+
+        <!-- First Launch -->
+        <div class="docs-block" id="doc-first-launch">
+          <h3 class="docs-h3">First Launch</h3>
+          <p class="docs-p">When you first open Clicky, you'll see a chat window with an API key setup panel.</p>
+          <ol class="docs-ol">
+            <li><strong>Paste your Anthropic API key</strong> — this is the only required key</li>
+            <li>Click <strong>Save</strong></li>
+            <li>The setup panel hides and the chat input activates</li>
+            <li>Type a question like <em>"what app is open on my screen?"</em> and press Enter</li>
+          </ol>
+          <div class="docs-callout">
+            Clicky will capture a screenshot of your display, send it to Claude along with your question, and stream back a response.
+          </div>
+        </div>
+
+        <!-- API Keys -->
+        <div class="docs-block" id="doc-api-keys">
+          <h3 class="docs-h3">Getting Your API Keys</h3>
+          <div class="docs-table-wrap">
+            <table class="docs-table">
+              <thead>
+                <tr>
+                  <th>Service</th>
+                  <th>What it does</th>
+                  <th>Required?</th>
+                  <th>Free tier</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Anthropic</strong></td>
+                  <td>AI responses (Claude)</td>
+                  <td><span class="docs-badge required">Required</span></td>
+                  <td>$5 credit on signup</td>
+                </tr>
+                <tr>
+                  <td><strong>AssemblyAI</strong></td>
+                  <td>Voice transcription</td>
+                  <td><span class="docs-badge optional">Optional</span></td>
+                  <td>100 hours free</td>
+                </tr>
+                <tr>
+                  <td><strong>ElevenLabs</strong></td>
+                  <td>Natural text-to-speech</td>
+                  <td><span class="docs-badge optional">Optional</span></td>
+                  <td>10,000 chars/month</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="docs-p docs-muted">Without AssemblyAI, you can still type questions. Without ElevenLabs, Clicky falls back to Windows' built-in speech (SAPI) — functional but robotic.</p>
+        </div>
+
+        <!-- System Tray -->
+        <div class="docs-block" id="doc-tray">
+          <h3 class="docs-h3">System Tray</h3>
+          <p class="docs-p">Clicky runs as a tray app. Right-click the gem icon for:</p>
+          <ul class="docs-ul">
+            <li><strong>Chat</strong> — open/focus the chat window</li>
+            <li><strong>Settings</strong> — full settings panel (providers, model, HIPAA mode)</li>
+            <li><strong>Quit</strong> — exit Clicky</li>
+          </ul>
+        </div>
+
+        <!-- Keyboard Shortcuts -->
+        <div class="docs-block" id="doc-shortcuts">
+          <h3 class="docs-h3">Keyboard Shortcuts</h3>
+          <div class="docs-table-wrap">
+            <table class="docs-table">
+              <thead>
+                <tr><th>Shortcut</th><th>Action</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code class="docs-code">Enter</code></td><td>Send message</td></tr>
+                <tr><td><code class="docs-code">Ctrl+Alt+Space</code></td><td>Push-to-talk (when voice is configured)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- How it Works -->
+        <div class="docs-block" id="doc-how-it-works">
+          <h3 class="docs-h3">What Happens When You Send a Message</h3>
+          <ol class="docs-ol docs-steps">
+            <li><span class="docs-step-num">1</span> Clicky captures a screenshot of all your monitors</li>
+            <li><span class="docs-step-num">2</span> Your question + screenshot are sent to the Claude API</li>
+            <li><span class="docs-step-num">3</span> Claude analyzes the screen and responds</li>
+            <li><span class="docs-step-num">4</span> If Claude references a specific UI element, a blue cursor animates to point at it on your screen</li>
+            <li><span class="docs-step-num">5</span> If TTS is enabled, the response is spoken aloud</li>
+          </ol>
+        </div>
+
+        <!-- Next Steps -->
+        <div class="docs-block" id="doc-next-steps">
+          <h3 class="docs-h3">Next Steps</h3>
+          <div class="docs-next-grid">
+            <a href="#" class="docs-next-card">
+              <div class="docs-next-icon">🎙️</div>
+              <div>
+                <div class="docs-next-title">Voice &amp; TTS</div>
+                <div class="docs-next-desc">Configure voice input and text-to-speech providers</div>
+              </div>
+            </a>
+            <a href="#" class="docs-next-card">
+              <div class="docs-next-icon">🏥</div>
+              <div>
+                <div class="docs-next-title">HIPAA Mode</div>
+                <div class="docs-next-desc">Enable for healthcare use — keeps data on-device</div>
+              </div>
+            </a>
+            <a href="#" class="docs-next-card">
+              <div class="docs-next-icon">🔌</div>
+              <div>
+                <div class="docs-next-title">Proxy Setup</div>
+                <div class="docs-next-desc">Use a proxy server for team deployments</div>
+              </div>
+            </a>
+            <a href="#" class="docs-next-card">
+              <div class="docs-next-icon">🔧</div>
+              <div>
+                <div class="docs-next-title">Troubleshooting</div>
+                <div class="docs-next-desc">Solutions to common issues</div>
+              </div>
+            </a>
+          </div>
+        </div>
+
+      </div><!-- /docs-content -->
+    </div><!-- /docs-layout -->
+  </div>
+</section>
+
+<script>
+const dot = document.getElementById('cursor-dot');
+const ring = document.getElementById('cursor-ring');
+let mx=window.innerWidth/2, my=window.innerHeight/2;
+let rx=mx, ry=my;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  dot.style.left = mx + 'px';
+  dot.style.top = my + 'px';
+});
+
+function animateRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top = ry + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+document.addEventListener('mousedown', () => {
+  dot.style.transform = 'translate(-50%,-50%) scale(0.7)';
+  ring.style.width = '28px'; ring.style.height = '28px';
+});
+document.addEventListener('mouseup', () => {
+  dot.style.transform = 'translate(-50%,-50%) scale(1)';
+  ring.style.width = '36px'; ring.style.height = '36px';
+});
+
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const t = document.querySelector(a.getAttribute('href'));
+    if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth'})}
+  });
+});
+
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if(e.isIntersecting){
+      e.target.style.opacity='1';
+      e.target.style.transform='translateY(0)';
+    }
+  });
+},{threshold:0.1});
+
+document.querySelectorAll('.feature-card,.step,.price-card,.faq-item,.zim-feat,.docs-block,.docs-next-card').forEach(el => {
+  el.style.opacity='0';
+  el.style.transform='translateY(20px)';
+  el.style.transition='opacity 0.5s ease, transform 0.5s ease';
+  obs.observe(el);
+});
+</script>
+</body>
+</html>

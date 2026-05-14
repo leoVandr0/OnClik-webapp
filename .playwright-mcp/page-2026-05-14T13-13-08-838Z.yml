@@ -1,0 +1,385 @@
+- generic [ref=e2]:
+  - generic [ref=e3]:
+    - link "Skip to content" [ref=e4] [cursor=pointer]:
+      - /url: "#start-of-content"
+    - banner [ref=e6]:
+      - heading "Navigation Menu" [level=2] [ref=e7]
+      - generic [ref=e8]:
+        - link "Homepage" [ref=e10] [cursor=pointer]:
+          - /url: /
+          - img [ref=e11]
+        - generic [ref=e13]:
+          - navigation "Global" [ref=e16]:
+            - list [ref=e17]:
+              - listitem [ref=e18]:
+                - button "Platform" [ref=e20] [cursor=pointer]:
+                  - text: Platform
+                  - img [ref=e21]
+              - listitem [ref=e23]:
+                - button "Solutions" [ref=e25] [cursor=pointer]:
+                  - text: Solutions
+                  - img [ref=e26]
+              - listitem [ref=e28]:
+                - button "Resources" [ref=e30] [cursor=pointer]:
+                  - text: Resources
+                  - img [ref=e31]
+              - listitem [ref=e33]:
+                - button "Open Source" [ref=e35] [cursor=pointer]:
+                  - text: Open Source
+                  - img [ref=e36]
+              - listitem [ref=e38]:
+                - button "Enterprise" [ref=e40] [cursor=pointer]:
+                  - text: Enterprise
+                  - img [ref=e41]
+              - listitem [ref=e43]:
+                - link "Pricing" [ref=e44] [cursor=pointer]:
+                  - /url: https://github.com/pricing
+                  - generic [ref=e45]: Pricing
+          - generic [ref=e46]:
+            - button "Search or jump to…" [ref=e49] [cursor=pointer]:
+              - img [ref=e51]
+            - link "Sign in" [ref=e54] [cursor=pointer]:
+              - /url: /login?return_to=https%3A%2F%2Fgithub.com%2Ftekram%2Fclicky-windows%2Fblob%2Fmaster%2Fdocs%2Fgetting-started.md
+            - link "Sign up" [ref=e55] [cursor=pointer]:
+              - /url: /signup?ref_cta=Sign+up&ref_loc=header+logged+out&ref_page=%2F%3Cuser-name%3E%2F%3Crepo-name%3E%2Fblob%2Fshow&source=header-repo&source_repo=tekram%2Fclicky-windows
+            - button "Appearance settings" [ref=e58] [cursor=pointer]:
+              - img
+  - main [ref=e62]:
+    - generic [ref=e63]:
+      - generic [ref=e64]:
+        - generic [ref=e66]:
+          - img [ref=e67]
+          - link "tekram" [ref=e70] [cursor=pointer]:
+            - /url: /tekram
+          - generic [ref=e71]: /
+          - strong [ref=e72]:
+            - link "clicky-windows" [ref=e73] [cursor=pointer]:
+              - /url: /tekram/clicky-windows
+          - generic [ref=e74]: Public
+        - generic [ref=e75]:
+          - list:
+            - listitem [ref=e76]:
+              - link "You must be signed in to change notification settings" [ref=e77] [cursor=pointer]:
+                - /url: /login?return_to=%2Ftekram%2Fclicky-windows
+                - img [ref=e78]
+                - text: Notifications
+            - listitem [ref=e80]:
+              - link "Fork 17" [ref=e81] [cursor=pointer]:
+                - /url: /login?return_to=%2Ftekram%2Fclicky-windows
+                - img [ref=e82]
+                - text: Fork
+                - generic "17" [ref=e84]
+            - listitem [ref=e85]:
+              - link "You must be signed in to star a repository" [ref=e87] [cursor=pointer]:
+                - /url: /login?return_to=%2Ftekram%2Fclicky-windows
+                - img [ref=e88]
+                - text: Star
+                - generic "54 users starred this repository" [ref=e90]: "54"
+      - navigation "Repository" [ref=e91]:
+        - list [ref=e92]:
+          - listitem [ref=e93]:
+            - link "Code" [ref=e94] [cursor=pointer]:
+              - /url: /tekram/clicky-windows
+              - img [ref=e95]
+              - generic [ref=e97]: Code
+          - listitem [ref=e98]:
+            - link "Issues 6" [ref=e99] [cursor=pointer]:
+              - /url: /tekram/clicky-windows/issues
+              - img [ref=e100]
+              - generic [ref=e103]: Issues
+              - generic "6" [ref=e104]
+          - listitem [ref=e105]:
+            - link "Pull requests" [ref=e106] [cursor=pointer]:
+              - /url: /tekram/clicky-windows/pulls
+              - img [ref=e107]
+              - generic [ref=e109]: Pull requests
+          - listitem [ref=e110]:
+            - link "Actions" [ref=e111] [cursor=pointer]:
+              - /url: /tekram/clicky-windows/actions
+              - img [ref=e112]
+              - generic [ref=e114]: Actions
+          - listitem [ref=e115]:
+            - link "Projects" [ref=e116] [cursor=pointer]:
+              - /url: /tekram/clicky-windows/projects
+              - img [ref=e117]
+              - generic [ref=e119]: Projects
+          - listitem [ref=e120]:
+            - link "Security and quality" [ref=e121] [cursor=pointer]:
+              - /url: /tekram/clicky-windows/security
+              - img [ref=e122]
+              - generic [ref=e124]: Security and quality
+          - listitem [ref=e125]:
+            - link "Insights" [ref=e126] [cursor=pointer]:
+              - /url: /tekram/clicky-windows/pulse
+              - img [ref=e127]
+              - generic [ref=e129]: Insights
+    - generic [ref=e140]:
+      - generic [ref=e144]:
+        - generic [ref=e145]:
+          - heading "Expand file tree" [level=2] [ref=e147]:
+            - button "Expand file tree" [ref=e148] [cursor=pointer]:
+              - img [ref=e149]
+          - button "master branch" [ref=e153] [cursor=pointer]:
+            - generic [ref=e154]:
+              - generic [ref=e156]:
+                - img [ref=e158]
+                - generic [ref=e161]: master
+              - generic:
+                - img
+          - generic [ref=e163]:
+            - navigation "Breadcrumbs" [ref=e164]:
+              - heading "Breadcrumbs" [level=2] [ref=e165]
+              - list [ref=e166]:
+                - listitem [ref=e167]:
+                  - link "clicky-windows" [ref=e168] [cursor=pointer]:
+                    - /url: /tekram/clicky-windows/tree/master
+                - listitem [ref=e169]:
+                  - text: /
+                  - link "docs" [ref=e170] [cursor=pointer]:
+                    - /url: /tekram/clicky-windows/tree/master/docs
+            - generic [ref=e171]:
+              - text: /
+              - heading "getting-started.md" [level=1] [ref=e172]
+            - button "Copy path" [ref=e173] [cursor=pointer]:
+              - img [ref=e174]
+        - generic [ref=e179]:
+          - generic [ref=e182]:
+            - img [ref=e184]
+            - combobox "Go to file" [ref=e186]
+          - button "More file actions" [ref=e187] [cursor=pointer]:
+            - img [ref=e188]
+      - generic [ref=e190]:
+        - generic [ref=e192]:
+          - heading "Latest commit" [level=2] [ref=e193]
+          - generic [ref=e196]:
+            - heading "History" [level=2] [ref=e197]
+            - link "History" [ref=e198] [cursor=pointer]:
+              - /url: /tekram/clicky-windows/commits/master/docs/getting-started.md
+              - generic [ref=e199]:
+                - generic:
+                  - img
+                - generic [ref=e200]: History
+        - generic [ref=e202]:
+          - generic [ref=e204]:
+            - heading "File metadata and controls" [level=2] [ref=e205]
+            - list "File view" [ref=e207]:
+              - listitem [ref=e208]:
+                - button "Preview" [ref=e209] [cursor=pointer]:
+                  - generic [ref=e211]: Preview
+              - listitem [ref=e212]:
+                - button "Code" [ref=e213] [cursor=pointer]:
+                  - generic [ref=e215]: Code
+              - listitem [ref=e216]:
+                - button "Blame" [ref=e217] [cursor=pointer]:
+                  - generic [ref=e219]: Blame
+            - generic [ref=e220]:
+              - generic [ref=e222]:
+                - link "Raw" [ref=e224] [cursor=pointer]:
+                  - /url: https://github.com/tekram/clicky-windows/raw/refs/heads/master/docs/getting-started.md
+                  - generic [ref=e226]: Raw
+                - button "Copy raw file" [ref=e228] [cursor=pointer]:
+                  - img [ref=e229]
+                - button "Download raw file" [ref=e233] [cursor=pointer]:
+                  - img [ref=e234]
+              - button "Outline" [ref=e237] [cursor=pointer]:
+                - img [ref=e238]
+          - region [ref=e241]:
+            - article [ref=e243]:
+              - generic [ref=e244]:
+                - heading "Getting Started" [level=1] [ref=e245]
+                - 'link "Permalink: Getting Started" [ref=e246] [cursor=pointer]':
+                  - /url: "#getting-started"
+                  - img [ref=e247]
+              - paragraph [ref=e249]: Clicky is an AI-powered screen companion for Windows. It captures your screen, listens to your voice, and uses Claude to answer questions about what you're looking at — pointing directly at UI elements in its responses.
+              - generic [ref=e250]:
+                - heading "Installation" [level=2] [ref=e251]
+                - 'link "Permalink: Installation" [ref=e252] [cursor=pointer]':
+                  - /url: "#installation"
+                  - img [ref=e253]
+              - generic [ref=e255]:
+                - heading "From Release (Recommended)" [level=3] [ref=e256]
+                - 'link "Permalink: From Release (Recommended)" [ref=e257] [cursor=pointer]':
+                  - /url: "#from-release-recommended"
+                  - img [ref=e258]
+              - list [ref=e260]:
+                - listitem [ref=e261]:
+                  - text: Download the latest
+                  - code [ref=e262]: .exe
+                  - text: from
+                  - link "Releases" [ref=e263] [cursor=pointer]:
+                    - /url: https://github.com/tekram/clicky-windows/releases
+                - listitem [ref=e264]: Run the installer
+                - listitem [ref=e265]:
+                  - text: Clicky appears in your system tray (bottom-right, click
+                  - code [ref=e266]: ^
+                  - text: if hidden)
+              - generic [ref=e267]:
+                - heading "From Source" [level=3] [ref=e268]
+                - 'link "Permalink: From Source" [ref=e269] [cursor=pointer]':
+                  - /url: "#from-source"
+                  - img [ref=e270]
+              - generic [ref=e272]:
+                - generic [ref=e273]: git clone https://github.com/tekram/clicky-windows.git cd clicky-windows npm install npm run dev
+                - button "Copy code to clipboard" [ref=e275] [cursor=pointer]:
+                  - img [ref=e276]
+              - generic [ref=e279]:
+                - heading "First Launch" [level=2] [ref=e280]
+                - 'link "Permalink: First Launch" [ref=e281] [cursor=pointer]':
+                  - /url: "#first-launch"
+                  - img [ref=e282]
+              - paragraph [ref=e284]: When you first open Clicky, you'll see a chat window with an API key setup panel.
+              - list [ref=e285]:
+                - listitem [ref=e286]:
+                  - strong [ref=e287]: Paste your Anthropic API key
+                  - text: — this is the only required key
+                - listitem [ref=e288]:
+                  - text: Click
+                  - strong [ref=e289]: Save
+                - listitem [ref=e290]: The setup panel hides and the chat input activates
+                - listitem [ref=e291]:
+                  - text: Type a question like
+                  - emphasis [ref=e292]: "\"what app is open on my screen?\""
+                  - text: and press Enter
+              - paragraph [ref=e293]: Clicky will capture a screenshot of your display, send it to Claude along with your question, and stream back a response.
+              - generic [ref=e294]:
+                - heading "Getting Your API Keys" [level=2] [ref=e295]
+                - 'link "Permalink: Getting Your API Keys" [ref=e296] [cursor=pointer]':
+                  - /url: "#getting-your-api-keys"
+                  - img [ref=e297]
+              - table [ref=e300]:
+                - rowgroup [ref=e301]:
+                  - row "Service What it does Required? Free tier Link" [ref=e302]:
+                    - columnheader "Service" [ref=e303]
+                    - columnheader "What it does" [ref=e304]
+                    - columnheader "Required?" [ref=e305]
+                    - columnheader "Free tier" [ref=e306]
+                    - columnheader "Link" [ref=e307]
+                - rowgroup [ref=e308]:
+                  - row "Anthropic AI responses (Claude) Yes $5 credit on signup console.anthropic.com" [ref=e309]:
+                    - cell "Anthropic" [ref=e310]:
+                      - strong [ref=e311]: Anthropic
+                    - cell "AI responses (Claude)" [ref=e312]
+                    - cell "Yes" [ref=e313]
+                    - cell "$5 credit on signup" [ref=e314]
+                    - cell "console.anthropic.com" [ref=e315]:
+                      - link "console.anthropic.com" [ref=e316] [cursor=pointer]:
+                        - /url: https://console.anthropic.com/
+                  - row "AssemblyAI Voice transcription No 100 hours free assemblyai.com" [ref=e317]:
+                    - cell "AssemblyAI" [ref=e318]:
+                      - strong [ref=e319]: AssemblyAI
+                    - cell "Voice transcription" [ref=e320]
+                    - cell "No" [ref=e321]
+                    - cell "100 hours free" [ref=e322]
+                    - cell "assemblyai.com" [ref=e323]:
+                      - link "assemblyai.com" [ref=e324] [cursor=pointer]:
+                        - /url: https://www.assemblyai.com/
+                  - row "ElevenLabs Natural text-to-speech No 10,000 chars/month elevenlabs.io" [ref=e325]:
+                    - cell "ElevenLabs" [ref=e326]:
+                      - strong [ref=e327]: ElevenLabs
+                    - cell "Natural text-to-speech" [ref=e328]
+                    - cell "No" [ref=e329]
+                    - cell "10,000 chars/month" [ref=e330]
+                    - cell "elevenlabs.io" [ref=e331]:
+                      - link "elevenlabs.io" [ref=e332] [cursor=pointer]:
+                        - /url: https://elevenlabs.io/
+              - paragraph [ref=e333]: Without AssemblyAI, you can still type questions. Without ElevenLabs, Clicky falls back to Windows' built-in speech (SAPI) — functional but robotic.
+              - generic [ref=e334]:
+                - heading "System Tray" [level=2] [ref=e335]
+                - 'link "Permalink: System Tray" [ref=e336] [cursor=pointer]':
+                  - /url: "#system-tray"
+                  - img [ref=e337]
+              - paragraph [ref=e339]: "Clicky runs as a tray app. Right-click the gem icon for:"
+              - list [ref=e340]:
+                - listitem [ref=e341]:
+                  - strong [ref=e342]: Chat
+                  - text: — open/focus the chat window
+                - listitem [ref=e343]:
+                  - strong [ref=e344]: Settings
+                  - text: — full settings panel (providers, model, HIPAA mode)
+                - listitem [ref=e345]:
+                  - strong [ref=e346]: Quit
+                  - text: — exit Clicky
+              - generic [ref=e347]:
+                - heading "Keyboard Shortcuts" [level=2] [ref=e348]
+                - 'link "Permalink: Keyboard Shortcuts" [ref=e349] [cursor=pointer]':
+                  - /url: "#keyboard-shortcuts"
+                  - img [ref=e350]
+              - table [ref=e353]:
+                - rowgroup [ref=e354]:
+                  - row "Shortcut Action" [ref=e355]:
+                    - columnheader "Shortcut" [ref=e356]
+                    - columnheader "Action" [ref=e357]
+                - rowgroup [ref=e358]:
+                  - row "Enter Send message" [ref=e359]:
+                    - cell "Enter" [ref=e360]:
+                      - code [ref=e361]: Enter
+                    - cell "Send message" [ref=e362]
+                  - row "Ctrl+Alt+Space Push-to-talk (when voice is configured)" [ref=e363]:
+                    - cell "Ctrl+Alt+Space" [ref=e364]:
+                      - code [ref=e365]: Ctrl+Alt+Space
+                    - cell "Push-to-talk (when voice is configured)" [ref=e366]
+              - generic [ref=e367]:
+                - heading "What Happens When You Send a Message" [level=2] [ref=e368]
+                - 'link "Permalink: What Happens When You Send a Message" [ref=e369] [cursor=pointer]':
+                  - /url: "#what-happens-when-you-send-a-message"
+                  - img [ref=e370]
+              - list [ref=e372]:
+                - listitem [ref=e373]: Clicky captures a screenshot of all your monitors
+                - listitem [ref=e374]: Your question + screenshot are sent to the Claude API
+                - listitem [ref=e375]: Claude analyzes the screen and responds
+                - listitem [ref=e376]: If Claude references a specific UI element, a blue cursor animates to point at it on your screen
+                - listitem [ref=e377]: If TTS is enabled, the response is spoken aloud
+              - generic [ref=e378]:
+                - heading "Next Steps" [level=2] [ref=e379]
+                - 'link "Permalink: Next Steps" [ref=e380] [cursor=pointer]':
+                  - /url: "#next-steps"
+                  - img [ref=e381]
+              - list [ref=e383]:
+                - listitem [ref=e384]:
+                  - link "Configure voice and TTS providers" [ref=e385] [cursor=pointer]:
+                    - /url: /tekram/clicky-windows/blob/master/docs/voice-and-tts.md
+                - listitem [ref=e386]:
+                  - link "Enable HIPAA mode for healthcare use" [ref=e387] [cursor=pointer]:
+                    - /url: /tekram/clicky-windows/blob/master/docs/hipaa-mode.md
+                - listitem [ref=e388]:
+                  - link "Use a proxy server for team deployments" [ref=e389] [cursor=pointer]:
+                    - /url: /tekram/clicky-windows/blob/master/docs/proxy-setup.md
+                - listitem [ref=e390]:
+                  - link "Troubleshooting common issues" [ref=e391] [cursor=pointer]:
+                    - /url: /tekram/clicky-windows/blob/master/docs/troubleshooting.md
+  - contentinfo [ref=e393]:
+    - heading "Footer" [level=2] [ref=e394]
+    - generic [ref=e395]:
+      - generic [ref=e396]:
+        - link "GitHub Homepage" [ref=e397] [cursor=pointer]:
+          - /url: https://github.com
+          - img [ref=e398]
+        - generic [ref=e400]: © 2026 GitHub, Inc.
+      - navigation "Footer" [ref=e401]:
+        - heading "Footer navigation" [level=3] [ref=e402]
+        - list "Footer navigation" [ref=e403]:
+          - listitem [ref=e404]:
+            - link "Terms" [ref=e405] [cursor=pointer]:
+              - /url: https://docs.github.com/site-policy/github-terms/github-terms-of-service
+          - listitem [ref=e406]:
+            - link "Privacy" [ref=e407] [cursor=pointer]:
+              - /url: https://docs.github.com/site-policy/privacy-policies/github-privacy-statement
+          - listitem [ref=e408]:
+            - link "Security" [ref=e409] [cursor=pointer]:
+              - /url: https://github.com/security
+          - listitem [ref=e410]:
+            - link "Status" [ref=e411] [cursor=pointer]:
+              - /url: https://www.githubstatus.com/
+          - listitem [ref=e412]:
+            - link "Community" [ref=e413] [cursor=pointer]:
+              - /url: https://github.community/
+          - listitem [ref=e414]:
+            - link "Docs" [ref=e415] [cursor=pointer]:
+              - /url: https://docs.github.com/
+          - listitem [ref=e416]:
+            - link "Contact" [ref=e417] [cursor=pointer]:
+              - /url: https://support.github.com?tags=dotcom-footer
+          - listitem [ref=e418]:
+            - button "Manage cookies" [ref=e420] [cursor=pointer]
+          - listitem [ref=e421]:
+            - button "Do not share my personal information" [ref=e423] [cursor=pointer]
